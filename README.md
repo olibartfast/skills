@@ -87,6 +87,7 @@ Pass additional supported `skills add` options after the script name; for exampl
 | Skill | Purpose |
 | --- | --- |
 | [`orchestrate-ai-coding-workflows`](orchestrate-ai-coding-workflows/) | Delegate approved coding phases across models with explicit permissions, handoffs, and measurement |
+| [`audit-agent-platform`](audit-agent-platform/) | Audit persistent and multi-agent platforms across bursty compute, delegated auth, sandbox blast radius, and kill switches |
 | [`choose-agent-workflow`](choose-agent-workflow/) | Recommend a coordination setup and its trade-offs without executing the workflow |
 | [`apply-spec-driven-development`](apply-spec-driven-development/) | Develop features from living project and feature specs with thin phases and validation defined before implementation |
 | [`design-ai-systems`](design-ai-systems/) | Design, review, and evolve production AI systems around measurable business outcomes |
@@ -175,6 +176,12 @@ adapted into an agent skill rather than reproduced. It is based on and informed 
 DeepLearning.AI short course
 [AI Coding Workflows: From Cloud to Local](https://www.deeplearning.ai/short-courses/ai-coding-workflows-from-cloud-to-local/)
 and its [companion repository](https://github.com/https-deeplearning-ai/sc-ai-coding-workflows-files).
+
+The agent platform audit skill operationalizes Katelyn Lesse's
+[The new set of problems for engineers to solve](https://www.katelynlesse.com/blog/new-problems-for-engineers-to-solve)
+into a review and hardening checklist, adapted rather than reproduced. It covers
+bursty stateful infrastructure, delegated authorization, sandbox blast radius,
+and observability with kill switches for persistent multi-agent systems.
 
 The spec-driven development skill is based on
 [AI Spec-Driven Development Workflow](https://olibartfast.ninja/blog/ai-spec-driven-development-workflow.html),

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit Agent Platform"
+  short_description: "Harden multi-agent infrastructure and permissions"
+  default_prompt: "Use $audit-agent-platform to review this agent design or orchestration code for bursty-compute, delegated-auth, sandboxing, and kill-switch gaps."

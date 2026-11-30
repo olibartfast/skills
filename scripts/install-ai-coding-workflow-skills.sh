@@ -6,5 +6,6 @@ exec npx skills@latest add olibartfast/skills \
   --skill choose-agent-workflow \
   --skill apply-spec-driven-development \
   --skill design-ai-systems \
+  --skill audit-agent-platform \
   --yes \
   "$@"
