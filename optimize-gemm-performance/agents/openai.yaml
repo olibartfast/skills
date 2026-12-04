@@ -1,0 +1,4 @@
+interface:
+  display_name: "Optimize GEMM Performance"
+  short_description: "Build and tune cache-aware SIMD GEMM kernels"
+  default_prompt: "Use $optimize-gemm-performance to implement and tune this matrix-matrix multiplication kernel from a correct baseline."

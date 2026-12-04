@@ -80,6 +80,7 @@ Pass additional supported `skills add` options after the script name; for exampl
 | --- | --- |
 | [`diagnose-cpu-performance`](diagnose-cpu-performance/) | Classify CPU bottlenecks from source, benchmarks, compiler output, and hardware counters |
 | [`review-cpp-simd`](review-cpp-simd/) | Review C++ kernels for auto-vectorization and portable SIMD readiness |
+| [`optimize-gemm-performance`](optimize-gemm-performance/) | Implement and tune cache-aware, SIMD, packed GEMM kernels from a measured baseline |
 | [`author-cpu-optimization-lab`](author-cpu-optimization-lab/) | Create deterministic, benchmark-driven C++17 optimization labs |
 
 ### AI Coding Workflows
@@ -160,6 +161,12 @@ The CPU optimization collection is based on
 [`olibartfast/cpu-optimizations-lab`](https://github.com/olibartfast/cpu-optimizations-lab),
 including its branch-prediction benchmark, performance rules, lab-authoring conventions, and
 static MCP learning assistant.
+
+The GEMM optimization skill is based on
+[LAFF-On Programming for High Performance](https://www.cs.utexas.edu/~flame/laff/pfhp/LAFF-On-PfHP.pdf)
+by Robert van de Geijn, Margaret Myers, and Devangi Parikh. It adapts the FLAME/BLIS
+(GotoBLAS) progression through loop ordering, micro-kernels, cache blocking, packing, and
+multithreading into an implementation and review workflow rather than reproducing the book.
 
 The general C++ build, dependency, testing, quality, boundary, component, and dataflow guidance is
 also informed by [`olibartfast/rfdetr_inference`](https://github.com/olibartfast/rfdetr_inference),
