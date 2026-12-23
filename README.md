@@ -88,6 +88,7 @@ Pass additional supported `skills add` options after the script name; for exampl
 | Skill | Purpose |
 | --- | --- |
 | [`orchestrate-ai-coding-workflows`](orchestrate-ai-coding-workflows/) | Delegate approved coding phases across models with explicit permissions, handoffs, and measurement |
+| [`adapt-ai-assisted-teamwork`](adapt-ai-assisted-teamwork/) | Diagnose AI-era bottlenecks and redesign team composition, workflows, decision ownership, AI delegation, and review harnesses |
 | [`audit-agent-platform`](audit-agent-platform/) | Audit persistent and multi-agent platforms across bursty compute, delegated auth, sandbox blast radius, and kill switches |
 | [`choose-agent-workflow`](choose-agent-workflow/) | Recommend a coordination setup and its trade-offs without executing the workflow |
 | [`apply-spec-driven-development`](apply-spec-driven-development/) | Develop features from living project and feature specs with thin phases and validation defined before implementation |
@@ -184,6 +185,23 @@ adapted into an agent skill rather than reproduced. It is based on and informed 
 DeepLearning.AI short course
 [AI Coding Workflows: From Cloud to Local](https://www.deeplearning.ai/short-courses/ai-coding-workflows-from-cloud-to-local/)
 and its [companion repository](https://github.com/https-deeplearning-ai/sc-ai-coding-workflows-files).
+
+The AI-assisted teamwork skill is based on the DeepLearning.AI short course
+[Adapting Teamwork for AI-Assisted Software Development](https://www.deeplearning.ai/courses/adapting-teamwork-for-ai-assisted-software-development),
+built in partnership with Microsoft and taught by Adrián González Sánchez. It adapts the
+course's six-factor evaluation framework, team patterns, decision-ownership models, and
+bottleneck interventions into a review workflow rather than reproducing the course. It is
+further informed by Andrew Ng's [The Batch, Issue 349](https://www.deeplearning.ai/the-batch/issue-349),
+[WSJ reporting on human-AI pods](https://www.wsj.com/cio-journal/your-work-team-is-now-a-pod-and-your-co-workers-are-ai-agents-f51994f5),
+[Forbes Technology Council's pod commentary](https://www.forbes.com/councils/forbestechcouncil/2025/12/30/how-ai-first-pod-structures-are-reshaping-traditional-hierarchies),
+[GeekWire's report on Nadella's "managers of infinite minds"](https://www.geekwire.com/2026/satya-nadellas-new-metaphor-for-the-ai-age-we-are-becoming-managers-of-infinite-minds),
+[Agentic Engineering's AI harness article](https://newsletter.agentengineering.co/p/ai-harness-for-software-engineering),
+the [Claude Code team's code-review practice](https://claude.dev/blog/solving-code-review-at-anthropic),
+and a practitioner guide to layering [TDD, BDD, ADD, SDD, and EDD](https://dev.to/iamyuvaraj/tdd-bdd-add-sdd-edd-which-do-you-actually-need-a-practical-guide-for-the-ai-era-3n45).
+The book [Managing AI Projects](https://www.oreilly.com/library/view/managing-ai-projects/9798341641006)
+by Malini Jain Runtasewee and Adrián González Sánchez is included as further reading. Links,
+usage notes, and evidence caveats are recorded in
+[adapt-ai-assisted-teamwork/references/sources.md](adapt-ai-assisted-teamwork/references/sources.md).
 
 The agent platform audit skill operationalizes Katelyn Lesse's
 [The new set of problems for engineers to solve](https://www.katelynlesse.com/blog/new-problems-for-engineers-to-solve)

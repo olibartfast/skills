@@ -1,0 +1,4 @@
+interface:
+  display_name: "Adapt AI-Assisted Teamwork"
+  short_description: "Redesign software teamwork and review harnesses for AI-assisted development"
+  default_prompt: "Use $adapt-ai-assisted-teamwork to score this project's teamwork needs, recommend a team setup, decision-delegation model, and review harness, and plan an incremental bottleneck experiment."
