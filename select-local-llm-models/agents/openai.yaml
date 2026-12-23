@@ -1,0 +1,4 @@
+interface:
+  display_name: "Select Local LLM Models"
+  short_description: "Size and verify local models, quants, and engines"
+  default_prompt: "Use $select-local-llm-models to choose a local model and quant that fit the available GPU VRAM or Mac unified memory, then verify it on the target engine before assigning agent roles."

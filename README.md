@@ -96,11 +96,12 @@ Pass additional supported `skills add` options after the script name; for exampl
 For an explanation of multi-tier pyramids and their alternatives, read the
 [agent coordination workflow guide](choose-agent-workflow/README.md).
 
-### OpenCode Free Models
+### Model Selection
 
 | Skill | Purpose |
 | --- | --- |
 | [`select-opencode-free-models`](select-opencode-free-models/) | Verify free-model privacy, region, availability, limits, and deprecations before assigning agent roles |
+| [`select-local-llm-models`](select-local-llm-models/) | Size and verify local GGUF, EXL3, FP8, and NVFP4 models against GPU VRAM or Mac unified memory using agentic benchmarks |
 
 ### Cloud Compute
 
@@ -211,6 +212,14 @@ The OpenCode free-model skill is based on
 reachability probes. Free-model terms, regional availability, and the catalog
 change frequently, so the skill records a dated snapshot and requires
 re-verification rather than pinning a permanent recommendation.
+
+The local-model selection skill is based on the
+[OpenEvals Local LLM Leaderboard](https://huggingface.co/spaces/OpenEvals/local-llm-leaderboard),
+its methodology, and [`NielsRogge/harbor-hf-jobs`](https://github.com/NielsRogge/harbor-hf-jobs).
+The leaderboard benchmarks specific quants, engines, and hardware configurations
+on DeepSWE and Terminal-Bench, and its index is a preview that updates
+frequently; the skill records a dated snapshot and requires live re-verification
+rather than pinning a permanent recommendation.
 
 Additional structural references:
 

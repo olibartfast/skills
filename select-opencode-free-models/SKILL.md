@@ -19,8 +19,9 @@ This skill covers free models accessible through OpenCode, including:
 - **NVIDIA free models**: models referenced as `nvidia/<model-id>` (e.g., `nvidia/nemotron-3-ultra`)
 - **Other providers**: any provider configured in OpenCode that offers free models
 
-Paid Console models are out of scope. The catalog changes without notice; every
-table here is a dated snapshot, not a contract.
+Paid Console models are out of scope. For self-hosted or local models, use
+`select-local-llm-models`. The catalog changes without notice; every table here
+is a dated snapshot, not a contract.
 
 ## Workflow
 
