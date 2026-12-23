@@ -115,6 +115,7 @@ For an explanation of multi-tier pyramids and their alternatives, read the
 | Skill | Purpose |
 | --- | --- |
 | [`manage-gitflow-workflow`](manage-gitflow-workflow/) | Manage Gitflow features, releases, and hotfixes with safe integration, tagging, and back-merges |
+| [`manage-trunk-based-development`](manage-trunk-based-development/) | Integrate small changes into a releasable trunk with short-lived branches, feature flags, and trunk-first release fixes |
 | [`generate-changelog`](generate-changelog/) | Draft Keep a Changelog release notes from git history with semver guidance |
 | [`cleanup-merged-git-branches`](cleanup-merged-git-branches/) | Verify branches are merged into develop, then delete them locally and remotely |
 
@@ -220,6 +221,15 @@ The Gitflow workflow skill is based on
 [Atlassian's Gitflow Workflow tutorial](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow),
 adapted into operational guidance with explicit safety and verification gates. It retains
 the tutorial's warning that Gitflow is a legacy workflow rather than a default for modern CI/CD.
+
+The trunk-based development skill is based on
+[Atlassian's Trunk-based development guide](https://www.atlassian.com/continuous-delivery/continuous-integration/trunk-based-development)
+and the [Trunk Based Development site](https://trunkbaseddevelopment.com/) by Paul Hammant
+and contributors, including its guidance on short-lived change branches, branch for release,
+and release from trunk. It also draws on Toptal's
+[Trunk-based Development vs. Git Flow](https://www.toptal.com/developers/software/trunk-based-development-git-flow)
+for decision trade-offs and the GitHub Flow comparison. It adds authorization boundaries,
+trunk-first backport rules, and explicit local/remote/deployed verification steps.
 
 The Meta Horizon collection is based on Meta's
 [LLM resources for AI](https://developers.meta.com/horizon/essentials/ai-solutions/) and routes

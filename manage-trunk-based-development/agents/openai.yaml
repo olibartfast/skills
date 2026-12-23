@@ -1,0 +1,4 @@
+interface:
+  display_name: "Manage Trunk-Based Development"
+  short_description: "Safely coordinate trunk-based changes, flags, and releases"
+  default_prompt: "Use $manage-trunk-based-development to inspect this repository's trunk, GitHub Flow or release policy and guide the appropriate small-change, feature-flag, release-from-trunk, release-branch, or backport lifecycle with explicit verification."
