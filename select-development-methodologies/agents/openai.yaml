@@ -1,0 +1,4 @@
+interface:
+  display_name: "Select Development Methodologies"
+  short_description: "Choose and layer development and verification practices"
+  default_prompt: "Use $select-development-methodologies to recommend which development and verification practices fit this work, how to layer them, and what artifact and gate each one should produce."

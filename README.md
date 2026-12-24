@@ -92,6 +92,7 @@ Pass additional supported `skills add` options after the script name; for exampl
 | [`audit-agent-platform`](audit-agent-platform/) | Audit persistent and multi-agent platforms across bursty compute, delegated auth, sandbox blast radius, and kill switches |
 | [`choose-agent-workflow`](choose-agent-workflow/) | Recommend a coordination setup and its trade-offs without executing the workflow |
 | [`apply-spec-driven-development`](apply-spec-driven-development/) | Develop features from living project and feature specs with thin phases and validation defined before implementation |
+| [`select-development-methodologies`](select-development-methodologies/) | Select and layer demonstration-, behavior-, prompt-, test-, spec-, acceptance-, and eval-driven practices by risk and artifact type |
 | [`design-ai-systems`](design-ai-systems/) | Design, review, and evolve production AI systems around measurable business outcomes |
 
 For an explanation of multi-tier pyramids and their alternatives, read the
@@ -216,6 +217,15 @@ adapted into an agent skill rather than reproduced. It is also informed by the
 DeepLearning.AI short course [Spec-Driven Development with Coding Agents](https://www.deeplearning.ai/short-courses/spec-driven-development-with-coding-agents/)
 and its
 [companion repository](https://github.com/https-deeplearning-ai/sc-spec-driven-development-files).
+
+The development-methodology selection skill synthesizes a comparison of Demonstration-Driven,
+Behavior-Driven, Prompt-Driven, Test-Driven, and Specification-Driven Development with
+Yuvaraj's practitioner guide
+[TDD, BDD, ADD, SDD, EDD: Which Do You Actually Need? A Practical Guide for the AI Era](https://dev.to/iamyuvaraj/tdd-bdd-add-sdd-edd-which-do-you-actually-need-a-practical-guide-for-the-ai-era-3n45)
+(DEV Community, October 29, 2026), which adds Acceptance-Driven (ADD/ATDD) and Eval-Driven
+Development. It treats the practices as complementary layers and records acronym and evidence
+caveats in
+[select-development-methodologies/references/sources.md](select-development-methodologies/references/sources.md).
 
 The Gitflow workflow skill is based on
 [Atlassian's Gitflow Workflow tutorial](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow),
