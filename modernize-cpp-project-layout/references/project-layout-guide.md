@@ -35,6 +35,8 @@ actual vocabulary. Omit sections the project does not need.
 ├── include/
 │   └── <project>/
 │       ├── <public_header>.hpp
+│       ├── detail/                 # optional transitively included headers
+│       │   └── <detail_header>.hpp
 │       └── <subdomain>/
 │           └── <public_header>.hpp
 ├── src/
@@ -60,6 +62,9 @@ Notes on the template:
 
 - `include/<project>/` is the public tree. The public include root is `include/`, so consumers
   write `#include <<project>/<header>.hpp>`.
+- Headers transitively included by public headers (`.inl`, `.tpp`, `-inl.h`, `detail/`) belong in
+  `include/<project>/detail/` so installed consumers can resolve them, even though they are not
+  part of the user-facing API contract.
 - Internal headers may remain next to `.cpp` files in `src/<domain>/`. Only the public tree should
   normally be exported to consumers.
 - `src/<domain>/` groups files by responsibility or reason to change. Domain names should come
@@ -76,8 +81,9 @@ Notes on the template:
 | --- | --- | --- | --- |
 | Installed/public API or consumed by downstream code | `include/<project>/...` | `<project>/...` | The target exports `include/` as `PUBLIC`/`INTERFACE` using `BUILD_INTERFACE` (and `INSTALL_INTERFACE` when installed) |
 | Used only by the library's own implementation | `src/<domain>/` | relative quote include or private `src/` include root | Do not export `src/` as `PUBLIC` |
-| Needed by tests but not external consumers | Prefer testing through the public API; otherwise add an explicit test seam | Public header if it is a stable contract; private test include root if internal | Promoting an internal header to `include/` expands the API surface; document the decision |
+| Needed by tests but not external consumers | Prefer testing through the public API; otherwise add an explicit test seam | Public header if it is a stable contract; private test include root if internal | For white-box tests, link a private internal object/static target with `PRIVATE` `src/` include path; do not promote internals into `include/` to satisfy tests. With `-fvisibility=hidden`/DLL exports, exporting internals requires approval |
 | Header-only library or interface target | `include/<project>/...` | `<project>/...` | Use an `INTERFACE` target and exported include root; no dummy `.cpp` |
+| Transitively included implementation header (`.inl`, `.tpp`, `-inl.h`) | `include/<project>/detail/...` | `<project>/detail/...` | Installed with the public header even though not user-facing API |
 | Generated public header | build directory, exposed with `$<BUILD_INTERFACE:...>` | `<project>/...` | Do not commit generated headers to `include/` |
 | Vendored/third-party header | isolated third-party directory or external package | as required by that library | Never edit upstream layout as part of an internal refactor |
 
@@ -89,10 +95,13 @@ Include rules:
   includes in the header).
 - Use angle-bracket project includes for public headers: `#include <project/config.hpp>`.
 - Use quoted includes for co-located private headers when that is the project's established style;
-  alternatively add `src/` as `PRIVATE` include directory and use unambiguous paths.
+  alternatively add `src/` as `PRIVATE` include directory and use unambiguous paths that do not
+  collide with public `include/<project>/` names.
 - Do not add `include/<project>` to the include path if the convention is
   `#include <project/header.hpp>`; add `include/` instead. Otherwise include directives become
   inconsistent and collision detection is weaker.
+- Do not rewrite traditional `#ifndef` header guards unless a guard collision requires it; guard
+  churn obscures the mechanical layout change.
 
 ## Partitioning by Responsibility
 
@@ -231,8 +240,14 @@ Run the smallest complete matrix the environment supports:
 4. Test each selectable backend/optional component that can be built locally. If a GPU, vendor
    SDK, network download, or external asset is unavailable, report it as unvalidated rather than
    claiming full coverage.
-5. Inspect `git diff --stat` and the rename-aware diff for unrelated formatting or logic changes.
-6. If a formatter/pre-commit hook is configured, run it and verify its output is limited to
+5. If install/export rules exist, run `cmake --install <build-dir> --prefix <tmp-dir>` and verify
+   headers install under `include/<project>/...` without duplicating the project directory and
+   without omitting transitively included `detail/` or `.inl`/`.tpp` headers.
+6. Stage the changes and inspect `git diff --staged -M --summary --stat` to confirm renames were
+   detected, then review the diff for unrelated formatting or logic changes. For small files whose
+   includes were rewritten, commit pure `git mv` moves separately from include edits if Git reports
+   a delete/add instead of a rename.
+7. If a formatter/pre-commit hook is configured, run it and verify its output is limited to
    intentional changes. Avoid reformatting untouched files solely because a different formatter
    version is installed.
 
@@ -243,6 +258,9 @@ Run the smallest complete matrix the environment supports:
 | Blind header move | Internal details become public API and install/export surface grows | Classify headers by consumer contract first |
 | Public include-root mistake | `#include <project/header.hpp>` fails or requires `include/project` in the path | Export `include/`, not `include/<project>/` |
 | Leaking private tree | Consumers compile because `src/` is in `PUBLIC` include dirs | Keep `src/` `PRIVATE`; test private seam explicitly |
+| Promoting internals for tests | White-box tests only compile by expanding the public API | Link a private internal object/static target; pause if symbol visibility blocks linking |
+| Broken install tree | Installed headers land in `include/<project>/<project>/` or `detail/`/`.inl`/`.tpp` files are missing | Use `INSTALL_INTERFACE:include`; install transitively included headers; verify with `cmake --install` |
+| Undetected rename | `git mv` plus rewritten small file appears as delete/add in history | Commit pure moves before include edits; verify with `git diff --staged -M --summary` |
 | CMake rewrite drift | Target names, presets, or option behavior change silently | Record compatibility contract before editing; diff generated target names |
 | Stale build confusion | Old `.o` files or cached paths hide missing include updates | Reconfigure cleanly and build from scratch |
 | Test cwd regression | Integration tests fail to find `data/` or model files | Set `WORKING_DIRECTORY` in CTest or resolve fixtures from a defined base |

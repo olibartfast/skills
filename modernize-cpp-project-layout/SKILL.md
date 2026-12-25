@@ -1,6 +1,6 @@
 ---
 name: modernize-cpp-project-layout
-description: Restructure C++/CMake repositories into a maintainable modern layout with a public include tree, responsibility-based source directories, thin application entry points, separated tests, and explicit build configuration. Use when headers and sources are crowded into src/, public headers lack a project include path, executables or tests are mixed with library code, or when planning and executing a behavior-preserving project-layout migration.
+description: Restructure C++/CMake repositories into a maintainable modern layout with a public include tree, responsibility-based source directories, thin application entry points, separated tests, and explicit build configuration. Use when headers and sources are crowded into src/, public headers lack a project include path, executables or tests are mixed with library code, or when asked to reorganize, flatten, or clean up C++ directory structure, separate public and private headers, adopt a Pitchfork-style layout, or plan and execute a behavior-preserving project-layout migration.
 ---
 
 # Modernize C++ Project Layout
@@ -21,8 +21,9 @@ engineering decision with trade-offs, not as a universal standard to impose.
   plugin registries.
 - **`test-cpp-software` owns:** test strategy, risk-based coverage, and test-suite design.
 
-When layout work exposes these concerns, hand off with explicit decisions instead of silently
-expanding the scope.
+When these sibling skills are installed and layout work exposes their concerns, hand off with
+explicit decisions instead of silently expanding the scope. If a sibling skill is unavailable, keep
+changes minimal and strictly behavior-preserving.
 
 ## Inspect Before Moving
 
@@ -33,13 +34,17 @@ with read-only commands:
 ```bash
 git status --short --branch
 find . -maxdepth 3 -not -path './.git/*' -not -path './build*/*' | sort
-grep -RIn '^#include' include src apps tests 2>/dev/null | sort
-grep -RInE 'add_library|add_executable|add_test|target_|FetchContent|find_package' \
-  CMakeLists.txt cmake 2>/dev/null
-grep -RInE 'src/|include/|HeaderFilterRegex|WORKING_DIRECTORY' \
-  README.md AGENTS.md CONTRIBUTING.md .clang-tidy .pre-commit-config.yaml \
-  .github scripts 2>/dev/null
+git grep -nE '^[[:space:]]*#[[:space:]]*include' || true
+git grep -nE 'add_library|add_executable|add_test|target_|FetchContent|find_package|install\(' \
+  -- 'CMakeLists.txt' ':(glob)**/CMakeLists.txt' '*.cmake' || true
+git grep -nE '(^|[^[:alnum:]_])(src|include|apps|tests|test|lib)/|HeaderFilterRegex|WORKING_DIRECTORY' \
+  -- 'README*' 'AGENTS.md' 'CONTRIBUTING*' 'CMakePresets.json' '.clang-tidy' '.clang-format' \
+     '.pre-commit-config.yaml' 'Doxyfile*' '.github/**' 'scripts/**' 'cmake/**' \
+     '*Config.cmake.in' '*.pc.in' || true
 ```
+
+`git grep` covers tracked files anywhere without assuming directories already have conventional
+names; fall back to `grep -R` for untracked work.
 
 Record:
 
@@ -69,7 +74,10 @@ Assign every file a role before choosing a folder:
 | Non-code support | Deployment scripts, data generators, specs, tooling configuration |
 
 Do not decide visibility from the file extension. Decide it from the consumer contract. A header
-used only by internal code or by tests is not automatically public API.
+used only by internal code or by tests is not automatically public API. Headers transitively
+included by a public header (`.inl`, `.tpp`, `-inl.h`, `detail/`) are physically part of the
+installed public tree, typically under `include/<project>/detail/`, even though they are not
+user-facing API.
 
 ## Choose the Smallest Layout That Fits
 
@@ -105,6 +113,10 @@ code. Avoid catch-all directories such as `misc/` and `utils/` unless they are g
   headers instead of recompiling source lists. Configure `WORKING_DIRECTORY` explicitly for tests
   that resolve fixture paths relative to the repository root, and skip model/data-dependent tests
   when optional assets are absent.
+- **Do not promote internals for tests.** White-box tests that include internal headers should
+  link an internal object/static target with a private `src/` include path, not force internal
+  headers into `include/<project>/`. On hidden-visibility shared builds or DLL exports, pause under
+  Stop and Reconsider rather than exporting internals solely to satisfy tests.
 - **Keep build configuration target-based.** Preserve existing target names, preset names, cache
   options, and default behavior unless a breaking change is explicitly authorized. Add namespaced
   aliases when useful. Keep warning flags, sanitizers, and backend conditions on the narrowest
@@ -128,11 +140,15 @@ modes, read [references/project-layout-guide.md](references/project-layout-guide
 2. Write an old-to-new mapping table before moving files. For each entry, record the component
    role, destination, visibility, and reason.
 3. Move files with `git mv` so history survives. Perform mechanical moves separately from logic,
-   API, or naming changes whenever practical.
+   API, or naming changes whenever practical. For small files, commit pure moves before rewriting
+   includes or guards so Git's similarity detection still records a rename.
 4. Update include directives and include paths. Convert public includes to `<project/...>`; use a
-   private include root or relative include for internal headers. Remove stale include roots and
-   verify that a disabled optional component no longer contributes sources or include paths.
-5. Split or update CMake in coordination with `engineer-modern-cmake`:
+   private include root or relative include for internal headers. Keep internal include paths
+   unambiguous against public names, and do not rewrite traditional header guards unless a guard
+   collision requires it. Remove stale include roots and verify that a disabled optional component
+   no longer contributes sources or include paths.
+5. Split or update CMake in coordination with `engineer-modern-cmake` (when available; otherwise
+   keep changes minimal and behavior-preserving):
    - root file handles project setup, options, `enable_testing()`, and subdirectories;
    - `cmake/` holds dependency or helper configuration;
    - `src/CMakeLists.txt` defines the library and backend-conditional sources;
@@ -154,9 +170,12 @@ Run the checks supported by the repository and report exactly what ran:
 - build all targets, with strict warnings and sanitizers when the project supports them;
 - run unit tests, integration tests, benchmarks touched by the move, and `ctest --output-on-failure`;
 - verify each backend or optional component that can be configured in the environment;
+- when install/export rules exist, run `cmake --install <build-dir> --prefix <tmp-dir>` and check
+  headers land at `include/<project>/...` without a duplicated project directory;
 - grep for stale old paths and quoted includes that no longer resolve;
-- run `git diff --check`, inspect the rename-aware diff for unrelated churn, and confirm ignored
-  build artifacts or external assets were not added;
+- run `git diff --check`; stage the migration and inspect `git diff --staged -M --summary --stat`
+  to confirm renames were detected, review the diff for unrelated churn, and confirm ignored build
+  artifacts or external assets were not added;
 - state clearly when a platform, GPU, SDK, or external asset prevented a check.
 
 ## Stop and Reconsider
@@ -189,10 +208,12 @@ Report:
 - [references/project-layout-guide.md](references/project-layout-guide.md) — layout patterns,
   decision matrices, CMake/include examples, migration checklist, and common failure modes.
 - [references/sources.md](references/sources.md) — primary references, what each contributes,
-  and evidence caveats.
-- [Pitchfork Layout](https://github.com/vector-of-bool/pitchfork),
-  [P1204R0 Canonical Project Structure](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2017/p1204r0.pdf),
-  and [LLVM Project Layout](https://llvm.org/docs/ProjectLayout.html) for conventional physical
-  layouts.
+  and evidence caveats. Load it only when the user asks for literature justification or standards
+  rationale.
+- [Pitchfork Layout](https://github.com/vector-of-bool/pitchfork) (public `include/` + `src/` split,
+  the default here), [P1204R0 Canonical Project Structure](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p1204r0.html)
+  (keeps headers and sources together rather than splitting them), and
+  [LLVM directory layout](https://llvm.org/docs/GettingStarted.html#directory-layout) for
+  conventional physical layouts.
 - [CMake target usage requirements](https://cmake.org/cmake/help/latest/command/target_include_directories.html)
   and [Modern CMake](https://cliutils.gitlab.io/modern-cmake/) for target-based build boundaries.

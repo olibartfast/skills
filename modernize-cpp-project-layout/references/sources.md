@@ -14,16 +14,21 @@ remain project-specific trade-offs.
   Caveat: community convention, not a C++ standard or CMake requirement; exact names such as
   `apps/` versus `tools/` and optional directories are project choices.
 
-- **P1204R0, “Canonical Project Structure”** (Boris Kolpackov, WG21 proposal, 2017) —
-  <https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2017/p1204r0.pdf>
-  Proposal for a canonical C++ project structure with separated public headers, sources, tests,
-  and build files.
+- **P1204R0, “Canonical Project Structure”** (Boris Kolpackov, WG21 proposal, 2018) —
+  <https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p1204r0.html>
+  Proposal for a canonical C++ project structure with a project directory holding headers and
+  sources together, plus separate tests, tools, and build files.
   Caveat: a proposal, not an adopted standard; treat it as design rationale rather than a
-  compliance target. Verify current status before citing it as normative.
+  compliance target. It deliberately keeps headers and sources together instead of using the
+  `include/` + `src/` split that is this skill's default; verify current status before citing it
+  as normative.
 
-- **LLVM Project Layout** — <https://llvm.org/docs/ProjectLayout.html>
-  Real-world example of a large C++ project with public headers under `include/<project>/`,
-  implementation under a separate tree, and tools/tests kept apart.
+- **LLVM Project Layout** —
+  <https://llvm.org/docs/GettingStarted.html#directory-layout> and
+  <https://llvm.org/docs/Projects.html#source-tree-layout>
+  Real-world example of a large C++ project with public headers under
+  `<project>/include/<project>/`, implementation under a separate `lib/` tree, and tools/tests
+  kept apart.
   Caveat: LLVM is a large monorepo with its own conventions (for example `lib/` instead of
   `src/`); copy the principle (public-header boundary and separation of concerns), not the
   literal directory names.
