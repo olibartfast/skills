@@ -1,31 +1,29 @@
 # Methodology Comparison
 
-Reference for `select-development-methodologies`. Combines two inputs:
+Reference for `select-development-methodologies`. It covers seven labels —
+**Demonstration-Driven**, **Behavior-Driven**, **Prompt-Driven**, **Test-Driven**,
+**Specification-Driven**, **Acceptance-Driven / ATDD**, and **Eval-Driven Development** — as
+they appear in practitioner synthesis and the [DEV Community guide](https://dev.to/iamyuvaraj/tdd-bdd-add-sdd-edd-which-do-you-actually-need-a-practical-guide-for-the-ai-era-3n45)
+(October 29, 2026). Provenance and evidence caveats are recorded in
+[sources.md](sources.md).
 
-- comparison notes covering **Demonstration-Driven**, **Behavior-Driven**, **Prompt-Driven**,
-  **Test-Driven**, and **Specification-Driven Development**;
-- Yuvaraj's practitioner guide
-  [TDD, BDD, ADD, SDD, EDD: Which Do You Actually Need? A Practical Guide for the AI Era](https://dev.to/iamyuvaraj/tdd-bdd-add-sdd-edd-which-do-you-actually-need-a-practical-guide-for-the-ai-era-3n45)
-  (DEV Community, October 29, 2026), which adds **ADD/ATDD** and **EDD** and frames the
-  practices as complementary verification layers.
-
-Together they cover seven labels. They are not seven interchangeable processes: some define
-intent, some accelerate implementation, and some verify different kinds of results. Several
-also have overlapping acronyms. The guide is a practitioner synthesis, and Demonstration-Driven
-and Prompt-Driven Development are less standardized than TDD and BDD; use this reference as a
-decision aid, not as proof that every label is an established methodology.
+They are not seven interchangeable processes: some define intent, some accelerate
+implementation, and some verify different kinds of results. Several also have overlapping
+acronyms. Demonstration-Driven and Prompt-Driven Development are less standardized than TDD and
+BDD; use this reference as a decision aid, not as proof that every label is an established
+methodology.
 
 ## Quick comparison
 
 | Approach | Starting point | Main question | Primary artifact | What it verifies |
 | --- | --- | --- | --- | --- |
 | **Demonstration-Driven Development** | Concrete demonstrations, examples, or a reference implementation | Can we demonstrate the expected behavior or output? | Executable examples, golden/reference outputs, fixture or reference implementation with tolerance | Concrete expected outcomes against a reference |
-| **Behavior-Driven Development (BDD)** | User or domain behavior | How should the system behave? | Given/When/Then scenarios in shared language, automated as executable checks | Observable deterministic behavior and shared understanding |
+| **Behavior-Driven Development (BDD)** | User or domain behavior | How should the system behave? | Given/When/Then scenarios in shared language, automated as executable checks | Observable behavior with per-input expectations and shared understanding |
 | **Prompt-Driven Development (PDD)** | Natural-language prompts to an LLM or coding assistant | What should the AI build? | Prompts, conversation context, and generated code | Nothing independently; it accelerates implementation and requires review/verification |
-| **Test-Driven Development (TDD)** | Failing automated test | What must the code satisfy? | Tests and red-green-refactor iterations | Deterministic code correctness, interfaces, and regression safety |
+| **Test-Driven Development (TDD)** | Failing automated test for new or changed behavior; passing characterization tests for a behavior-preserving refactor | What must the code satisfy? | Tests and red-green-refactor iterations | Specifiable code correctness, interfaces, and regression safety |
 | **Specification-Driven / Spec-Driven Development (SDD)** | Structured, reviewed specification as source of truth | What exactly are we building, and did the agent build it? | Living spec, plan, tasks, and convergence evidence | Agent-written work against the specification, end to end |
 | **Acceptance-Driven / Acceptance Test-Driven Development (ADD/ATDD)** | Shared agreement on "done" | What acceptance criteria must be satisfied for sign-off? | Acceptance criteria written and agreed before code | Agreement among developers, testers, and business stakeholders |
-| **Eval-Driven Development (EDD)** | Real traces and observed failures | Is the probabilistic AI output actually good? | Traces, failure taxonomy, versioned eval sets, rubrics, thresholds | Quality of AI/LLM/ML output as a product feature |
+| **Eval-Driven Development (EDD)** | Real traces and observed failures | Is output whose quality is statistical actually good across representative data? | Traces, failure taxonomy, versioned eval sets, rubrics, metrics, thresholds | Quality of LLM/ML output, classifiers, perception/estimation/calibration heuristics, and other statistical components |
 
 A simpler grouping, useful when explaining the landscape:
 
@@ -42,7 +40,7 @@ and BDD discovery is intent work. Do not force a practice into only one bucket.
 
 | Acronym | Expansion in this skill | Collision or caution |
 | --- | --- | --- |
-| **DemoDD** (spelled out in prose) | Demonstration-Driven Development | The supplied comparison uses "DDD", but **DDD** conventionally means **Domain-Driven Design**, a software-design discipline centered on the application domain. Demonstration-Driven Development is not as standardized as TDD or BDD. Spell it out; use "DemoDD" only as an explicitly defined local shorthand. |
+| **DemoDD** (spelled out in prose) | Demonstration-Driven Development | Some sources abbreviate it "DDD", but **DDD** conventionally means **Domain-Driven Design**, a software-design discipline centered on the application domain. Demonstration-Driven Development is not as standardized as TDD or BDD. Spell it out; use "DemoDD" only as an explicitly defined local shorthand. |
 | **BDD** | Behavior-Driven Development (also spelled Behaviour-Driven) | Distinct from Domain-Driven Design; BDD is about collaborative behavior examples and Gherkin-style scenarios. |
 | **PDD** | Prompt-Driven Development | Often used informally for prompt-first AI coding or "vibe coding"; it is an implementation interface, not a verification guarantee. |
 | **TDD** | Test-Driven Development | Stable meaning: red-green-refactor with tests written before production code. |
@@ -57,7 +55,7 @@ Development is driven by concrete demonstrations of the expected functionality o
 Instead of describing a feature only in prose, show the desired input/output, interaction,
 mockup, or reference behavior.
 
-Example from the supplied notes:
+Example:
 
 ```python
 input = [1, 2, 3, 4]
@@ -84,7 +82,7 @@ BDD/ADD when behavior or acceptance must be agreed across roles.
 formatters, rendering, regression repros, and style/interface work where a concrete example
 communicates intent better than prose.
 
-**Poor fit:** purely probabilistic output where no single expected output is correct — use
+**Poor fit:** quality that can only be judged statistically across representative data — use
 EDD instead — or broad requirements with many unresolved edge cases where demonstration alone
 would imply false completeness.
 
@@ -123,20 +121,21 @@ domain rules; creates readable regression checks in deterministic systems.
 
 **Limitations and failure modes:** Gherkin without the discovery conversation is just test
 renaming; step-definition maintenance can become heavy; scenarios may omit non-functional and
-edge behavior; it is not a way to verify probabilistic AI output. Tools mentioned in the
-article include Cucumber, SpecFlow, Behave, pytest-bdd, and Jest with Testing Library; tool
-availability is local and time-sensitive.
+edge behavior; it is not a way to verify statistical output quality. Tool examples include
+Cucumber, Behave, pytest-bdd, Jest with Testing Library, and Reqnroll (the community successor
+to SpecFlow, which Tricentis retired at the end of 2024); tool availability is local and
+time-sensitive.
 
 **Good fit:** authentication, billing, payments, workflow rules, and any behavior with
-multiple roles or domain vocabulary. BDD is for deterministic systems: a login redirect is
-either correct or it is not.
+multiple roles or domain vocabulary. BDD is for behavior with per-input expectations: a login
+redirect is either correct or it is not.
 
 ## Prompt-Driven Development (PDD)
 
 PDD uses natural-language prompts as the primary mechanism for directing development,
 especially with LLM-based coding assistants.
 
-Example prompt from the supplied comparison:
+Example prompt:
 
 ```text
 Implement a CUDA kernel for matrix multiplication.
@@ -178,7 +177,7 @@ TDD follows the red-green-refactor cycle:
 3. **Refactor:** improve the design without breaking tests.
 4. Repeat.
 
-Example from the supplied comparison:
+Example:
 
 ```python
 def test_vector_add():
@@ -189,20 +188,25 @@ Then implement `vector_add()`.
 
 Two benefits highlighted in the DEV article (drawing on Martin Fowler): the code becomes
 self-testing, and thinking about the test forces you to design the interface and usage before
-the implementation. Skipping refactor is a common failure — tests stay green while the code
-degrades.
+the implementation. Kent Beck's [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd)
+presents a list of test scenarios to implement and treats refactoring as an optional
+follow-on; other formulations emphasize red-green-refactor and warn that neglected refactoring
+lets tests stay green while the design degrades. For a **behavior-preserving refactor**, the
+sequence differs: establish passing characterization tests first, keep them green, and use
+TDD's failing-test loop only for new or changed behavior.
 
 **Strengths:** continuous verification, executable intent, modular/testable design, strong
-regression safety for deterministic code; works for human- and agent-written code.
+regression safety for specifiable code; works for human- and agent-written code.
 
 **Limitations and failure modes:** tests can encode the wrong behavior if "correct" was never
 defined; TDD theater writes tests after the code that mirror implementation; generated tests
-may be weakened by the same agent that wrote the code; it does not handle probabilistic output
-with exact assertions.
+may be weakened by the same agent that wrote the code; exact assertions do not establish
+statistical quality across representative data.
 
-**Good fit:** deterministic logic, bug fixes with a reproducible failure, APIs, parsers, data
-transformations, unit and integration behavior, refactors, and agent-written deterministic
-code. It is the default verification backbone for code you can test deterministically.
+**Good fit:** specifiable logic, bug fixes with a reproducible failure, APIs, parsers, data
+transformations, unit and integration behavior, behavior-preserving refactors with
+characterization tests, and agent-written code with per-input expectations. It is the default
+verification backbone for code whose correctness can be stated per input.
 
 ## Specification-Driven / Spec-Driven Development (SDD)
 
@@ -210,7 +214,7 @@ SDD starts with a structured, human-approved specification that defines what the
 do and its constraints. The specification is the source of truth; the coding agent implements
 it and then checks convergence back to it.
 
-Example specification fragment from the supplied comparison:
+Example specification fragment:
 
 ```yaml
 component: vector_add
@@ -254,9 +258,9 @@ multi-phase features, architecture constraints, performance targets, and regulat
 
 **Limitations and failure modes:** spec rot if convergence is not rerun; overkill and
 bureaucracy for trivial reversible probes; a spec can be wrong or incomplete and must stay
-living; SDD does not verify the quality of probabilistic AI output produced by the feature.
-Tool command names, repository stars, and workflows change frequently; follow current tool
-documentation rather than copying dated specifics.
+living; SDD does not verify statistical output quality produced by the feature. Tool command
+names, repository stars, and workflows change frequently; follow current tool documentation
+rather than copying dated specifics.
 
 **Relationship to the rest of the stack:** use ADD/ATDD to agree on "done", BDD/TDD for
 behavior and code checks, Demonstration-Driven examples for concrete reference outputs, and
@@ -304,9 +308,12 @@ agreeing on a lightweight exit criterion may be enough.
 
 ## Eval-Driven Development (EDD)
 
-EDD exists because **LLM output is probabilistic**. `assert response == "Your order has
-shipped."` fails on valid variation. EDD replaces exact-output assertions with evaluations
-over representative examples and distributions.
+EDD exists because some quality is **statistical rather than per-input specifiable**. LLM
+output is probabilistic: `assert response == "Your order has shipped."` fails on valid
+variation. But deterministic systems — fixed-weight classifiers, on-device ML, perception or
+calibration heuristics, estimation pipelines — also have quality that can only be judged
+across representative data. EDD replaces exact-output assertions with evaluations over
+representative examples and distributions, using explicit metrics and thresholds.
 
 Key vocabulary from the DEV article:
 
@@ -322,8 +329,9 @@ The loop, in order:
 
 ```text
 1. Run the system and collect traces.
-2. Error analysis: read real traces (for example, 30–100), record failures,
-   and group them into a failure taxonomy.
+2. Error analysis: read real traces (start with at least ~30 by hand; build
+   toward ~100+ diverse traces with agent help, stopping when new failure
+   modes stop appearing), record failures, and group them into a failure taxonomy.
 3. Build an eval for each failure that matters:
    cheap deterministic checks first (schema, regex, required tool call),
    LLM-as-judge later for judgment calls, validated against human labels.
@@ -331,12 +339,14 @@ The loop, in order:
 5. Repeat with new traces and newly observed failures.
 ```
 
-Important practices from the article:
+Important practices from the article and underlying sources:
 
 - **Error analysis before eval suites.** Start from observed failures, not imagined ones.
-  Hamel Husain and Shreya Shankar's guidance (cited by the article) is generally *not* to
-  build a golden dataset and rubric before the system exists, because LLM failure modes are
-  hard to anticipate. A golden dataset is valuable when it grows out of error analysis as a
+  Hamel Husain and Shreya Shankar's [FAQ](https://hamel.dev/blog/posts/evals-faq/) answers
+  "Generally no" to "Should I practice eval-driven development?" in the sense of writing
+  evaluators before implementing features: LLM failure modes are too varied to anticipate.
+  This skill uses their error-analysis-first substance and keeps EDD as a label for evaluating
+  statistical quality. A golden dataset is valuable when it grows out of error analysis as a
   versioned set of representative examples and expected quality.
 - **Known boundaries are an exception.** A hard constraint such as "must never mention
   competitor X" can be encoded before launch because success is already known.
@@ -356,22 +366,24 @@ Important practices from the article:
   Profiler or Firebase Test Lab on Android, and ONNX Runtime/ExecuTorch with real-device or
   host-side harnesses for React Native or Flutter.
 
-**Strengths:** measures what deterministic tests cannot; makes prompt/model/retrieval changes
-comparable; turns production failures into regression protection; scalable across frequent
-changes.
+**Strengths:** measures quality that per-input deterministic tests cannot; makes
+prompt/model/retrieval or heuristic changes comparable across data; turns production failures
+into regression protection; scalable across frequent changes.
 
 **Limitations and failure modes:** writing evals for imagined failures; platform before
 practice; judge bias and calibration drift; eval leakage or overfitting; cost and maintenance
-of traces/evals; exact-assert thinking. Not appropriate for deterministic code with no AI in
-the loop, or as a substitute for unit tests in the surrounding app.
+of traces/evals; exact-assert thinking. Not appropriate where correctness is fully specifiable
+per input and tests or reference checks suffice, or as a substitute for unit tests in the
+surrounding app.
 
-**Good fit:** chatbots, RAG systems, agents, summarizers, classifiers, any LLM-powered product
-feature, on-device ML features, and any change to a prompt, model, or retrieval setup where
-you need to know whether quality improved.
+**Good fit:** chatbots, RAG systems, agents, summarizers, classifiers, perception or
+calibration/estimation heuristics, on-device ML features, and any change to a prompt, model,
+or retrieval setup where quality is judged across datasets. Applies even when inference is
+deterministic if quality is statistical over data.
 
-**Poor fit:** deterministic code with no AI output, and week one before any traces exist
-unless bootstrapping error analysis on synthetic data is explicit. EDD is not a replacement
-for deterministic TDD/BDD/SDD checks.
+**Poor fit:** code whose correctness can be fully stated per input, and week one before any
+traces or representative data exist unless bootstrapping error analysis on synthetic data is
+explicit. EDD is not a replacement for TDD/BDD/SDD checks on specifiable code.
 
 ## SDD vs EDD: complementary, not interchangeable
 
@@ -379,35 +391,27 @@ This is the most common confusion in the AI era.
 
 - **SDD** is for people using coding agents to develop software: verifies that the generated
   code satisfies a durable specification.
-- **EDD** is for people building AI-powered features as the product: verifies that the
-  probabilistic output meets quality criteria.
+- **EDD** is for teams whose feature quality is statistical: verifies that output quality meets
+  criteria across representative data.
 
 | Dimension | SDD | EDD |
 | --- | --- | --- |
-| Primary user | App developers using AI coding agents | Teams building AI/LLM product features |
-| What is verified | Does generated code satisfy the specification? | Does AI/LLM output meet quality criteria? |
-| Check type | Deterministic — tests, scenarios, UI assertions, convergence | Probabilistic — eval sets, LLM-as-judge, regression metrics |
+| Primary user | App developers using AI coding agents | Teams building statistical-quality features (LLM/ML, perception, estimation) |
+| What is verified | Does generated code satisfy the specification? | Does output meet quality criteria across representative data? |
+| Check type | Per-input checks — tests, scenarios, UI assertions, convergence | Statistical checks — eval sets, metrics, thresholds, LLM-as-judge, regression reruns |
 | Artifact format | Spec, plan, scenarios, validation evidence | Traces, taxonomy, rubrics, golden inputs/outputs, thresholds |
-| Failing signal | Spec or deterministic test fails | Eval score or pass rate below threshold |
+| Failing signal | Spec or per-input test fails | Eval score or pass rate below threshold |
 | Done means | Component meets spec contract | Output quality is consistently acceptable on representative cases |
 
-One sentence: **SDD verifies that the agent built what you specified; EDD verifies that what
-you built is actually good.** Use both when an agent builds an AI feature: SDD for the app
-code and spec, EDD for the model output. Do not use EDD to excuse missing tests, or SDD to
-claim probabilistic quality.
+Put plainly: **SDD checks that agent-built code matches the specified contract; EDD checks
+that statistical quality is acceptable on representative data.** Use both when an agent builds
+an AI feature: SDD for the app code and spec, EDD for the model output or statistical
+component. Do not use EDD to excuse missing tests for specifiable code, or SDD to claim
+statistical quality.
 
 ## Choosing the right starting point
 
-| If the feared failure is... | Start with | Because |
-| --- | --- | --- |
-| A deterministic function or bug is wrong | TDD | A failing test reproduces the bug and proves the fix. |
-| A domain rule or cross-role behavior is misunderstood | BDD | Given/When/Then scenarios in the domain language expose ambiguity. |
-| Stakeholders disagree on "done" | ADD/ATDD | Criteria must be agreed and signed off before implementation. |
-| An agent builds the wrong thing or loses intent across sessions | SDD | A durable human-approved spec anchors the agent, and convergence checks the result. |
-| A concrete expected output or reference is clearer than prose | Demonstration-Driven Development | An executable example or reference gives a tangible target. |
-| You need speed and exploration under uncertainty | PDD | Prompts lower the barrier to experimentation — but add independent verification before production. |
-| AI/LLM output quality is unknown or a model/prompt/retrieval change may regress it | EDD | Probabilistic quality needs traces, error analysis, evals, and thresholds. |
-| A product contains both deterministic code and AI output | Split and layer | Deterministic code uses TDD/BDD/SDD/DemoDD as appropriate; AI output uses EDD. |
-
-No single row wins for a real product. Pick the practice that targets the most consequential
-failure first, then add layers only where they earn their keep.
+Use the single routing table in [../SKILL.md](../SKILL.md). It is the source of truth for
+routing work types; this reference intentionally does not duplicate it. Start from the feared
+failure, distinguish specifiable per-input correctness from statistical quality across data,
+then add only the supporting layers that cover real additional risks.

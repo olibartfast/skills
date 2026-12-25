@@ -34,10 +34,11 @@ another.
   - ADD/ATDD acceptance criteria written and agreed before implementation;
   - SDD flows for GitHub Spec Kit and OpenSpec, the convergence step, and keeping intent
     outside the model;
-  - EDD: probabilistic output, traces, error analysis before eval suites, product evals vs
-    model benchmarks, binary checks, one variable at a time, golden datasets growing from
-    error analysis, 100%-pass-rate warning, platform-before-practice warning, and on-device
-    latency/memory/thermal/battery concerns;
+  - EDD: probabilistic output, traces, error analysis before eval suites (with the error
+    analysis details and caveats corrected against Husain and Shankar's FAQ below), product
+    evals vs model benchmarks, binary checks, one variable at a time, golden datasets growing
+    from error analysis, 100%-pass-rate warning, platform-before-practice warning, and
+    on-device latency/memory/thermal/battery concerns;
   - the SDD vs EDD split and the layer/case-study tables, including the photo organizer and
     mobile on-device ML examples.
 
@@ -48,33 +49,49 @@ another.
   time goes to error analysis and evaluation" are attributed by the article to Hamel Husain
   and Shreya Shankar; treat them as reported practitioner observations, not universal
   guarantees. The article itself notes that "ADD" is also used for AI-Driven Development, so
-  this skill writes ADD/ATDD and spells out Acceptance-Driven Development. Evidence about
-  practices should be confirmed against local outcomes, not accepted because an article or
-  tool claims it.
+  this skill writes ADD/ATDD and spells out Acceptance-Driven Development. The article
+  mis-titles Beck's "Canon TDD" as "The Canonical TDD Post" and lists SpecFlow after its
+  retirement (see below). Its summary of the SDD/EDD distinction was rewritten in this skill's
+  own words rather than reproduced. Evidence about practices should be confirmed against local
+  outcomes, not accepted because an article or tool claims it.
 
 ## Key underlying references cited by the article
 
-The article's own reference list points to primary and further-reading material. The skill
-names these for follow-up but did not independently review every source in full; the
-descriptions below reflect what the article attributes to them.
+The article's reference list points to primary and further-reading material; this section adds
+follow-up links and corrections. The skill did not independently review every source in full;
+the descriptions below reflect what the article attributes to them unless noted.
 
 - **Martin Fowler, [Test Driven Development](https://martinfowler.com/bliki/TestDrivenDevelopment.html)**
-  (updated December 2023) and **Kent Beck, [The Canonical TDD Post](https://tidyfirst.substack.com/p/canon-tdd)**
+  (updated December 2023) and **Kent Beck, [Canon TDD](https://tidyfirst.substack.com/p/canon-tdd)**
   plus *Test-Driven Development: By Example* (Addison-Wesley, 2002). Sources for red-green-
-  refactor, self-testing code, and interface-first design.
+  refactor, self-testing code, and interface-first design. Beck's "Canon TDD" starts with a
+  list of test scenarios and treats refactoring as optional; the required red-green-refactor
+  framing comes from other TDD literature and the DEV article. For behavior-preserving
+  refactors, the skill adds characterization tests, which is standard refactoring practice
+  rather than a claim from these TDD sources.
 - **Dan North, [Introducing BDD](https://dannorth.net/blog/introducing-bdd/)** (2006) and
   **Cucumber, [BDD documentation](https://cucumber.io/docs/bdd/)**. Sources for behavior over
   test, the "should" template, Given/When/Then, ubiquitous language, and the
-  discovery/formulation/automation structure.
+  discovery/formulation/automation structure. Tool status changed after the article: Tricentis
+  retired SpecFlow at the end of 2024, and community successor
+  [Reqnroll](https://reqnroll.net/) is the active .NET successor.
 - **GitHub, [Spec Kit](https://github.com/github/spec-kit)** and
   [Spec Kit documentation](https://github.github.com/spec-kit/); **Fission-AI,
   [OpenSpec](https://github.com/Fission-AI/OpenSpec)** and <https://openspec.dev/>. Sources for
   the SDD workflows and command examples. Tool behavior and command names must be checked
   against current documentation.
 - **Hamel Husain and Shreya Shankar, [AI Evals: Everything You Need to Know](https://hamel.dev/blog/posts/evals-faq/)**
-  (updated September 2026) and **Hamel Husain, [Your AI Product Needs Evals](https://hamel.dev/blog/posts/evals/)**.
-  Cited for the EDD loop, error analysis, LLM-as-judge calibration, the caution against
-  building evals for imagined failures, and the warning about 100% pass rates.
+  (published September 2026; updated November 2026) and **Hamel Husain, [Your AI Product Needs Evals](https://hamel.dev/blog/posts/evals/)**.
+  Cited for the error-analysis-first loop, LLM-as-judge calibration, the caution against
+  building evals for imagined failures, and the warning about 100% pass rates. Important
+  nuance: the FAQ answers **"Generally no"** to "Should I practice eval-driven development?"
+  when that means writing evaluators before implementing features — failure modes are too
+  varied to anticipate; it recommends error analysis first and allows early evals for known
+  hard constraints. This skill keeps the EDD label for evaluating statistical quality while
+  following the FAQ's trace-first substance. On trace counts, the FAQ recommends annotating at
+  least 30 traces by hand before agent help, building a working pool of roughly 100 diverse
+  traces, and continuing until theoretical saturation (new reviews stop revealing failure
+  modes); it does not prescribe a fixed 30–100 range.
 - **Boming Xia et al., [Evaluation-Driven Development and Operations of LLM Agents: A Process Model and Reference Architecture](https://arxiv.org/abs/2411.13768)**
   (arXiv:2411.13768). Academic process model for EDD of LLM agents; cited as further reading,
   not as proof of efficacy for every team.
@@ -90,7 +107,10 @@ descriptions below reflect what the article attributes to them.
   the artifact change, and what did it cost in time and attention?
 - Do not infer that every project needs all seven practices. The sources agree on layering
   and on matching verification to the type of failure; they do not claim that more ceremony is
-  always better.
+  always better. The EDD literature focuses on LLM/ML product output; applying dataset-based
+  evals to deterministic perception, calibration, or estimation heuristics is a generalization
+  based on the same statistical-correctness logic, not something those sources specifically
+  studied.
 - Treat tool recommendations, command names, star counts, platform matrices, and percentages
   as dated pointers. Verify them before relying on them.
 - When the supplied comparison and the DEV article differ, the skill keeps both: the comparison
