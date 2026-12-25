@@ -126,6 +126,7 @@ For an explanation of multi-tier pyramids and their alternatives, read the
 | --- | --- |
 | [`modernize-cpp-design`](modernize-cpp-design/) | Select modern C++ design mechanisms and simplify legacy pattern implementations |
 | [`modernize-cpp-boundaries`](modernize-cpp-boundaries/) | Isolate legacy code and external APIs behind safe modern C++ boundaries |
+| [`modernize-cpp-project-layout`](modernize-cpp-project-layout/) | Organize C++ headers, sources, apps, tests, and CMake into a clear, behavior-preserving modern layout |
 | [`compose-cpp-components`](compose-cpp-components/) | Build explicit dependency graphs, composition roots, factories, and plugin registries |
 | [`engineer-cpp-dataflows`](engineer-cpp-dataflows/) | Design bounded, low-latency C++ pipelines with explicit ownership and backpressure |
 | [`model-cpp-domain-services`](model-cpp-domain-services/) | Separate domain logic from persistence, transport, and deployment concerns |
@@ -176,6 +177,14 @@ The general C++ build, dependency, testing, quality, boundary, component, and da
 also informed by [`olibartfast/rfdetr_inference`](https://github.com/olibartfast/rfdetr_inference),
 with project-specific names and commands removed so the practices apply across C++17/20/23
 libraries and applications.
+
+The C++ project-layout skill synthesizes physical-design conventions from the
+[Pitchfork Layout](https://github.com/vector-of-bool/pitchfork),
+[P1204R0 Canonical Project Structure](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2017/p1204r0.pdf),
+and the [LLVM Project Layout](https://llvm.org/docs/ProjectLayout.html), combined with
+target-based CMake usage requirements. It treats these as defaults and rationale rather than a
+universal standard and records source caveats in
+[modernize-cpp-project-layout/references/sources.md](modernize-cpp-project-layout/references/sources.md).
 
 The CUDA collection is based on
 [Parallel Programming Pattern Fundamentals in CUDA](https://olibartfast.ninja/blog/cuda-parallel-programming-patterns.html)

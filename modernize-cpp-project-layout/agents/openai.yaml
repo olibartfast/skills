@@ -1,0 +1,4 @@
+interface:
+  display_name: "Modernize C++ Project Layout"
+  short_description: "Restructure C++ headers, sources, apps, tests, and CMake safely"
+  default_prompt: "Use $modernize-cpp-project-layout to inspect this C++ repository's layout and plan or perform a behavior-preserving migration to public include, domain source, application, test, and build-configuration directories."

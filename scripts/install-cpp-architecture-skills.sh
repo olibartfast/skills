@@ -4,6 +4,7 @@ set -euo pipefail
 exec npx skills@latest add olibartfast/skills \
   --skill modernize-cpp-design \
   --skill modernize-cpp-boundaries \
+  --skill modernize-cpp-project-layout \
   --skill compose-cpp-components \
   --skill engineer-cpp-dataflows \
   --skill model-cpp-domain-services \
