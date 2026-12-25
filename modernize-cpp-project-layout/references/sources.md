@@ -7,12 +7,17 @@ remain project-specific trade-offs.
 ## Layout and physical design
 
 - **Pitchfork Layout** — <https://github.com/vector-of-bool/pitchfork>
-  Community layout specification for C++ projects: separates public `include/`, implementation
-  `src/`, tests, tools, and external/vendored content, and discusses include-path conventions.
-  Contribution: a reusable baseline for splitting public headers from implementation and for
-  keeping test/tool code outside the library tree.
-  Caveat: community convention, not a C++ standard or CMake requirement; exact names such as
-  `apps/` versus `tools/` and optional directories are project choices.
+  Community layout specification for C++ projects with top-level `src/`, optional `include/`,
+  `tests/`, `examples/`, `tools/`, and external/vendored content. Supports both *separated*
+  header placement (`include/` public + `src/` private) and *merged* placement (public headers
+  alongside sources under `src/`, private under `detail/`), chosen per library. Also requires
+  embeddable projects to disable tests when built as a subproject and to provide a switch for
+  consumers to disable tests/examples.
+  Contribution: a reusable baseline for header boundaries, placement choices, and keeping
+  test/tool code outside the library tree.
+  Caveat: community convention, not a C++ standard or CMake requirement. `apps/` is this skill's
+  convention, not part of Pitchfork's specification; optional directories and exact names remain
+  project choices.
 
 - **P1204R0, “Canonical Project Structure”** (Boris Kolpackov, WG21 proposal, 2018) —
   <https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p1204r0.html>
@@ -35,8 +40,8 @@ remain project-specific trade-offs.
 
 - **Google C++ Style Guide — Names and Order of Includes** —
   <https://google.github.io/styleguide/cppguide.html#Names_and_Order_of_Includes>
-  Guidance on include ordering, including the file's own header first, then project headers,
-  third-party/library headers, and standard headers.
+  Guidance on include ordering: the related header first, then C system headers, C++ standard
+  library headers, other libraries' headers, and the project's own headers last.
   Caveat: a style guide for one organization, not a physical-layout specification; include order
   should follow the repository's own `.clang-format`/style configuration.
 
@@ -69,6 +74,12 @@ remain project-specific trade-offs.
     and for exposing `include/` to consumers.
   - [`add_library`](https://cmake.org/cmake/help/latest/command/add_library.html) —
     `STATIC`/`SHARED`/`INTERFACE` libraries and namespaced `ALIAS` targets.
+  - [`target_sources`](https://cmake.org/cmake/help/latest/command/target_sources.html) —
+    `FILE_SET HEADERS` for declaring public headers; with CMake 3.24+,
+    `CMAKE_VERIFY_INTERFACE_HEADER_SETS` checks that public headers compile standalone.
+  - [`set_target_properties`](https://cmake.org/cmake/help/latest/command/set_target_properties.html)
+    — `RUNTIME_OUTPUT_DIRECTORY`, `LIBRARY_OUTPUT_DIRECTORY`, and `ARCHIVE_OUTPUT_DIRECTORY` for
+    preserving artifact locations when targets move between directories.
   - [Generator expressions](https://cmake.org/cmake/help/latest/manual/cmake-generator-expressions.7.html)
     — `BUILD_INTERFACE` and `INSTALL_INTERFACE` for build-tree versus installed include paths.
   - [`add_subdirectory`](https://cmake.org/cmake/help/latest/command/add_subdirectory.html) —

@@ -1,6 +1,6 @@
 ---
 name: modernize-cpp-project-layout
-description: Restructure C++/CMake repositories into a maintainable modern layout with a public include tree, responsibility-based source directories, thin application entry points, separated tests, and explicit build configuration. Use when headers and sources are crowded into src/, public headers lack a project include path, executables or tests are mixed with library code, or when asked to reorganize, flatten, or clean up C++ directory structure, separate public and private headers, adopt a Pitchfork-style layout, or plan and execute a behavior-preserving project-layout migration.
+description: Restructure C++/CMake repositories into a maintainable modern layout with a public include tree, responsibility-based source directories, thin application entry points, separated tests, and explicit build configuration. Use when headers and sources are crowded into src/, public headers lack a project include path, executables or tests are mixed with library code, or when asked to reorganize, flatten, or clean up C++ directory structure, separate public and private headers, adopt a split or merged Pitchfork-style header layout, or plan and execute a behavior-preserving project-layout migration.
 ---
 
 # Modernize C++ Project Layout
@@ -38,13 +38,13 @@ git grep -nE '^[[:space:]]*#[[:space:]]*include' || true
 git grep -nE 'add_library|add_executable|add_test|target_|FetchContent|find_package|install\(' \
   -- 'CMakeLists.txt' ':(glob)**/CMakeLists.txt' '*.cmake' || true
 git grep -nE '(^|[^[:alnum:]_])(src|include|apps|tests|test|lib)/|HeaderFilterRegex|WORKING_DIRECTORY' \
-  -- 'README*' 'AGENTS.md' 'CONTRIBUTING*' 'CMakePresets.json' '.clang-tidy' '.clang-format' \
-     '.pre-commit-config.yaml' 'Doxyfile*' '.github/**' 'scripts/**' 'cmake/**' \
-     '*Config.cmake.in' '*.pc.in' || true
+  -- . ':!*.c' ':!*.cc' ':!*.cpp' ':!*.cxx' ':!*.h' ':!*.hpp' ':!*.hxx' \
+        ':!*.cu' ':!*.cuh' ':!*.inl' ':!*.tpp' ':!*.ipp' ':!*.cppm' ':!*.ixx' || true
 ```
 
-`git grep` covers tracked files anywhere without assuming directories already have conventional
-names; fall back to `grep -R` for untracked work.
+`git grep` covers all tracked non-source files without assuming existing directory names or
+tooling filenames (including Dockerfiles, CI configs, Makefiles, and Conan/package manifests);
+fall back to `grep -R` for untracked work.
 
 Record:
 
@@ -67,7 +67,7 @@ Assign every file a role before choosing a folder:
 | --- | --- |
 | Public API header | Part of the library contract or installed interface |
 | Internal header | Needed only by the library implementation |
-| Implementation unit | `.cpp` or module implementation owned by one responsibility |
+| Implementation unit | `.cpp`, `.cu`, or module implementation owned by one responsibility |
 | Executable entry point | Argument parsing and wiring for a user- or developer-facing program |
 | Test or benchmark | Verification code consuming the production target |
 | Build configuration | Root orchestration, dependency setup, per-component targets |
@@ -83,12 +83,14 @@ user-facing API.
 
 | Concern | Default choice | When to deviate |
 | --- | --- | --- |
+| Header placement | Split: public headers in `include/<project>/`, private in `src/` (Pitchfork's separated placement) | Keep Pitchfork's merged placement in `src/<project>/` when the repo already uses it or its public boundary is unambiguous; choose one placement per library |
 | Public headers | `include/<project>/` (with subdirectories such as `backends/`) and `<project/...>` includes | Header-only or interface libraries still use `include/<project>/`; generated public headers belong in the build tree with a `BUILD_INTERFACE` path |
 | Internal headers | Alongside implementation in `src/<domain>/`, optionally exposed privately via a `src/` include root | Promote to `include/<project>/` only when external consumers or a documented testing contract need it |
 | Implementation | `src/<domain>/` grouped by responsibility or change axis | Keep a small project flat; create a domain folder only when it groups real code |
 | Library targets | One main library with a namespaced alias such as `<project>::<lib>` | Split when components have independent consumers, ownership, ABI/versioning, or dependency cycles to break |
-| Executables | `apps/` for applications, `tools/` for developer utilities; entry points stay thin | Use `examples/` for example programs that should not be confused with products |
-| Tests | `tests/unit/`, `tests/integration/`, `tests/benchmark/` matching existing categories | Do not create unused categories; preserve existing test target names |
+| Executables | `apps/` for applications (this skill's convention), `tools/` for developer utilities; entry points stay thin | Use `examples/` for example programs that should not be confused with products |
+| Tests | `tests/unit/`, `tests/integration/`, `tests/benchmark/` matching existing categories; provide an option to disable tests/examples and disable them by default when embedded as a subproject | Do not create unused categories; preserve existing test target names |
+| Modules and CUDA | `.cu` units live with `.cpp` in `src/<domain>/` (private `.cuh` beside them, public `.cuh` in `include/<project>/`); `.cppm`/`.ixx` module interfaces follow the same public/internal boundary | Preserve existing module/CUDA toolchain conventions; keep compiler-and-language-specific build rules with `engineer-modern-cmake` |
 | Build setup | Root `CMakeLists.txt` orchestrates; `cmake/` holds dependency/helper modules; per-area `CMakeLists.txt` defines targets | Follow existing repository conventions or a single top-level file for very small projects |
 
 Layout names are local decisions. Use the project's domain vocabulary (`geometry`, `render`,
@@ -100,28 +102,34 @@ code. Avoid catch-all directories such as `misc/` and `utils/` unless they are g
 - **Make the public boundary explicit.** Public includes use `<project/...>`, with the public
   include root pointing at `include/`, not `include/<project>/`. Never expose `src/` through a
   `PUBLIC` or `INTERFACE` include directory.
+- **Preserve downstream include contracts.** If outside consumers or installed headers use old
+  include spellings, keep thin forwarding headers at the old paths for a deprecation period, or
+  obtain explicit approval before breaking them. Updating only the repository's own includes is
+  not enough.
 - **Keep headers self-contained.** Each header compiles on its own; implementation files include
   their own header first, then required project, third-party, and standard headers as the project
   style requires.
 - **Align folders with dependency direction.** Prefer an acyclic graph such as
-  `apps/tests -> orchestration/core -> models/domain -> backends -> third-party`, with shared
-  geometry/rendering utilities usable by upper layers. Backend implementations depend on the
-  backend interface, not on each other.
+  `apps/tests -> orchestration/core -> models/domain -> backend interfaces (ports)`, with
+  concrete backend adapters depending on those interfaces and on third-party SDKs (not the
+  reverse). Shared geometry/rendering utilities are usable by upper layers; a composition root
+  wires interfaces to adapters.
 - **Separate executables from reusable logic.** Applications parse arguments, construct services,
   and call library APIs. Reusable library code does not live in app entry points.
 - **Keep tests as consumers.** Tests link the production library target and include its public
   headers instead of recompiling source lists. Configure `WORKING_DIRECTORY` explicitly for tests
   that resolve fixture paths relative to the repository root, and skip model/data-dependent tests
-  when optional assets are absent.
+  when optional assets are absent. Gate tests and examples behind an option and disable them by
+  default when built as an embedded subproject.
 - **Do not promote internals for tests.** White-box tests that include internal headers should
   link an internal object/static target with a private `src/` include path, not force internal
   headers into `include/<project>/`. On hidden-visibility shared builds or DLL exports, pause under
   Stop and Reconsider rather than exporting internals solely to satisfy tests.
 - **Keep build configuration target-based.** Preserve existing target names, preset names, cache
-  options, and default behavior unless a breaking change is explicitly authorized. Add namespaced
-  aliases when useful. Keep warning flags, sanitizers, and backend conditions on the narrowest
-  owning target. Public include directories use build/install generator expressions when the
-  library is installed or exported.
+  options, build output paths, and default behavior unless a breaking change is explicitly
+  authorized. Add namespaced aliases when useful. Keep warning flags, sanitizers, and backend
+  conditions on the narrowest owning target. Public include directories use build/install
+  generator expressions when the library is installed or exported.
 - **Isolate third-party and generated content.** Do not restructure vendored dependencies or
   rewrite upstream layouts as part of an internal layout migration. Keep generated files out of
   source paths and build directories out of version control.
@@ -137,28 +145,40 @@ modes, read [references/project-layout-guide.md](references/project-layout-guide
 1. Confirm the authorized scope: which directories, targets, and documentation may change. Keep
    behavior, public API names, target names, preset names, and build outputs stable unless the
    change explicitly allows otherwise.
-2. Write an old-to-new mapping table before moving files. For each entry, record the component
+2. Baseline the untouched tree: configure, build, and test with the existing presets. Record
+   target names, `ctest -N` output, artifact paths, the installed file list when install rules
+   exist, and pre-existing failures. Treat new failures or moved artifacts as regressions after
+   migration.
+3. Write an old-to-new mapping table before moving files. For each entry, record the component
    role, destination, visibility, and reason.
-3. Move files with `git mv` so history survives. Perform mechanical moves separately from logic,
-   API, or naming changes whenever practical. For small files, commit pure moves before rewriting
-   includes or guards so Git's similarity detection still records a rename.
-4. Update include directives and include paths. Convert public includes to `<project/...>`; use a
-   private include root or relative include for internal headers. Keep internal include paths
-   unambiguous against public names, and do not rewrite traditional header guards unless a guard
-   collision requires it. Remove stale include roots and verify that a disabled optional component
-   no longer contributes sources or include paths.
-5. Split or update CMake in coordination with `engineer-modern-cmake` (when available; otherwise
+4. Move files with `git mv`. Git infers renames from content similarity, not from `git mv`
+   itself. Keep moves together with the include and CMake edits needed to build in one buildable
+   commit by default so bisect stays valid; split out a pure-move commit only if Git fails to
+   detect a rename and history attribution matters.
+5. Update include directives and include paths. Convert public includes to `<project/...>`; use a
+   private include root or relative include for internal headers. When downstream consumers use
+   old include spellings, provide forwarding headers and a deprecation period or get explicit
+   approval to break the contract. Keep internal include paths unambiguous against public names,
+   and do not rewrite traditional header guards unless a guard collision requires it. Remove stale
+   include roots and verify that a disabled optional component no longer contributes sources or
+   include paths.
+6. Split or update CMake in coordination with `engineer-modern-cmake` (when available; otherwise
    keep changes minimal and behavior-preserving):
    - root file handles project setup, options, `enable_testing()`, and subdirectories;
    - `cmake/` holds dependency or helper configuration;
    - `src/CMakeLists.txt` defines the library and backend-conditional sources;
    - `apps/CMakeLists.txt` defines executables;
-   - `tests/CMakeLists.txt` defines test targets, CTest tests, and aggregate targets.
-6. Update tooling and documentation in the same change: formatter globs, linter header filters,
+   - `tests/CMakeLists.txt` defines test targets, CTest tests, and aggregate targets, guarded by
+     an option that disables them for embedded subproject builds;
+   - adding per-directory CMake files changes default artifact locations (for example
+     `build/app` becomes `build/apps/app`). Compare against baseline paths and, where CI,
+     scripts, or packaging depend on them, set `RUNTIME_OUTPUT_DIRECTORY`,
+     `LIBRARY_OUTPUT_DIRECTORY`, and `ARCHIVE_OUTPUT_DIRECTORY` on affected targets.
+7. Update tooling and documentation in the same change: formatter globs, linter header filters,
    pre-commit include paths, CI commands, README/AGENTS architecture trees, install/package
    manifests, and any active specs that name moved paths. Do not copy local absolute paths,
    usernames, or private host details into tracked files.
-7. Avoid unrelated mass reformatting. If the available formatter version differs from the
+8. Avoid unrelated mass reformatting. If the available formatter version differs from the
    project's pinned version, inspect the diff and keep only formatting changes relevant to the
    touched code.
 
@@ -166,12 +186,17 @@ modes, read [references/project-layout-guide.md](references/project-layout-guide
 
 Run the checks supported by the repository and report exactly what ran:
 
+- compare against the untouched baseline: target names, `ctest -N`, artifact paths, installed file
+  list, and pre-existing failures must match unless the change was approved;
 - configure from a clean build tree for each supported preset or option matrix where practical;
 - build all targets, with strict warnings and sanitizers when the project supports them;
+- verify public headers compile standalone; with CMake 3.24+ and `FILE_SET HEADERS`, run with
+  `-DCMAKE_VERIFY_INTERFACE_HEADER_SETS=ON`, or compile a minimal include smoke test per header;
 - run unit tests, integration tests, benchmarks touched by the move, and `ctest --output-on-failure`;
 - verify each backend or optional component that can be configured in the environment;
 - when install/export rules exist, run `cmake --install <build-dir> --prefix <tmp-dir>` and check
-  headers land at `include/<project>/...` without a duplicated project directory;
+  headers land at `include/<project>/...` without a duplicated project directory and match the
+  baseline installed file list;
 - grep for stale old paths and quoted includes that no longer resolve;
 - run `git diff --check`; stage the migration and inspect `git diff --staged -M --summary --stat`
   to confirm renames were detected, review the diff for unrelated churn, and confirm ignored build
@@ -189,18 +214,19 @@ Run the checks supported by the repository and report exactly what ran:
 - **Vendored or monorepo layout:** respect upstream boundaries and repository policy; isolate new
   structure rather than rearranging third-party trees.
 - **Breaking target, preset, install, or public include contracts:** require explicit approval and
-  provide a migration path.
+  provide a migration path, such as forwarding headers at old include paths during a deprecation
+  period.
 
 ## Deliverable
 
 Report:
 
 - the old-to-new path mapping and the responsibility of each destination;
-- the public versus internal header decision and include convention;
-- target names, presets, options, and aliases preserved or changed;
+- the public versus internal header decision, include convention, and any forwarding headers kept;
+- target names, presets, options, artifact paths, and aliases preserved or changed;
 - placement of apps, tests, benchmarks, and CTest working directories;
 - tooling, documentation, and path references updated;
-- validation commands and results, including anything unvalidated;
+- baseline comparison, validation commands and results, and anything unvalidated;
 - deferred structural splits and their trigger conditions.
 
 ## References
@@ -210,8 +236,9 @@ Report:
 - [references/sources.md](references/sources.md) — primary references, what each contributes,
   and evidence caveats. Load it only when the user asks for literature justification or standards
   rationale.
-- [Pitchfork Layout](https://github.com/vector-of-bool/pitchfork) (public `include/` + `src/` split,
-  the default here), [P1204R0 Canonical Project Structure](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p1204r0.html)
+- [Pitchfork Layout](https://github.com/vector-of-bool/pitchfork) (supports separated and merged
+  header placement per library; separated is this skill's default),
+  [P1204R0 Canonical Project Structure](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p1204r0.html)
   (keeps headers and sources together rather than splitting them), and
   [LLVM directory layout](https://llvm.org/docs/GettingStarted.html#directory-layout) for
   conventional physical layouts.

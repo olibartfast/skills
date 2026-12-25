@@ -183,8 +183,8 @@ The C++ project-layout skill synthesizes physical-design conventions from the
 [P1204R0 Canonical Project Structure](https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p1204r0.html),
 and the [LLVM directory layout](https://llvm.org/docs/GettingStarted.html#directory-layout), combined with
 target-based CMake usage requirements. It treats these as defaults and rationale rather than a
-universal standard, reconciling their differing conventions (such as Pitchfork's `include/`/`src/`
-split versus P1204R0's merged tree), and records source caveats in
+universal standard, supporting Pitchfork's separated or merged header placement per library,
+noting that `apps/` is a local convention, and recording source caveats in
 [modernize-cpp-project-layout/references/sources.md](modernize-cpp-project-layout/references/sources.md).
 
 The CUDA collection is based on
